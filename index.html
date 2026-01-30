@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Температура</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .chart { width: 80%; max-width: 800px; margin: 20px auto; }
+    </style>
+</head>
+<body>
+    <h1>Данные с датчика температуры</h1>
+    
+    <div id="current">Загрузка...</div>
+    
+    <div class="chart">
+        <canvas id="hourlyChart"></canvas>
+    </div>
+    
+    <div class="chart">
+        <canvas id="dailyChart"></canvas>
+    </div>
+
+    <script>
+        async function fetchData(url) {
+            const res = await fetch(url);
+            return await res.json();
+        }
+
+        // Текущая температура
+        fetchData('/api/current').then(data => {
+            document.getElementById('current').innerHTML = 
+                `<h2>Текущая температура: ${data.temperature}°C</h2><p>Время: ${data.timestamp}</p>`;
+        });
+
+        // Почасовой график
+        const hourlyCtx = document.getElementById('hourlyChart').getContext('2d');
+        fetchData('/api/hourly/24').then(data => {
+            new Chart(hourlyCtx, {
+                type: 'line',
+                data: {
+                    labels: data.map(d => d.hour),
+                    datasets: [{
+                        label: 'Средняя температура за час (°C)',
+                        data: data.map(d => d.avg),
+                        borderColor: 'red',
+                        tension: 0.1
+                    }]
+                }
+            });
+        });
+
+        // Дневной график
+        const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+        fetchData('/api/daily/30').then(data => {
+            new Chart(dailyCtx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(d => d.day),
+                    datasets: [{
+                        label: 'Средняя температура за день (°C)',
+                        data: data.map(d => d.avg),
+                        backgroundColor: 'blue'
+                    }]
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+C:/os-lab5/build/CMakeFiles/sqlite3.dir
+C:/os-lab5/build/CMakeFiles/sensor_simulator.dir
+C:/os-lab5/build/CMakeFiles/logger_db.dir
+C:/os-lab5/build/CMakeFiles/edit_cache.dir
+C:/os-lab5/build/CMakeFiles/rebuild_cache.dir
